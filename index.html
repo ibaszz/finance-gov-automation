@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finance Gov Automation: Pasang Script SAKTI</title>
+<style>
+  :root { --bg:#f6f8fa; --card:#fff; --ink:#1f2328; --muted:#59636e; --line:#d1d9e0; --accent:#1f6feb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:760px; margin:0 auto; padding:32px 20px 56px; }
+  h1 { font-size:1.7rem; margin:0 0 6px; }
+  h2 { font-size:1.15rem; margin:32px 0 12px; }
+  p { margin:0 0 12px; }
+  .muted { color:var(--muted); }
+  ol { padding-left:1.3rem; } li { margin-bottom:8px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; margin-bottom:12px; display:flex; gap:16px; align-items:center; justify-content:space-between; }
+  .card h3 { margin:0 0 2px; font-size:1rem; }
+  .ver { font-size:.8rem; color:var(--muted); }
+  a.btn { background:var(--accent); color:#fff; text-decoration:none; padding:8px 16px; border-radius:6px; font-weight:600; white-space:nowrap; }
+  a.btn:hover { filter:brightness(1.1); }
+  code { background:#eaeef2; padding:1px 5px; border-radius:4px; font-size:.9em; }
+  footer { margin-top:36px; font-size:.85rem; color:var(--muted); border-top:1px solid var(--line); padding-top:16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Finance Gov Automation</h1>
+  <p class="muted">Script Tampermonkey untuk membantu pekerjaan di SAKTI. Pasang sekali, pembaruan masuk otomatis.</p>
+
+  <h2>Langkah pemasangan</h2>
+  <ol>
+    <li>Pasang <strong>Tampermonkey</strong> dari Chrome Web Store, lalu aktifkan <em>Allow User Scripts</em> pada detail ekstensi bila diminta.</li>
+    <li>Klik tombol <strong>Pasang</strong> pada script di bawah, lalu pilih <em>Install</em> di Tampermonkey.</li>
+    <li>Buka SAKTI, menu <em>Mencatat Pembayaran Dana Titipan</em>. Tombol script muncul di kanan bawah halaman.</li>
+    <li>Pastikan akun Google di browser yang sama punya akses ke sheet Monitoring Perjadin dan sheet SPM.</li>
+  </ol>
+
+  <h2>Script</h2>
+  <div id="list"></div>
+
+  <footer>
+    Pembaruan: Tampermonkey memeriksa versi baru secara berkala. Manual: ikon Tampermonkey &rarr; Utilities &rarr; Check for userscript updates, lalu muat ulang SAKTI.
+    Kode sumber: <a href="https://github.com/ibaszz/finance-gov-automation">github.com/ibaszz/finance-gov-automation</a>.
+  </footer>
+</main>
+<script>
+  const RAW = 'https://raw.githubusercontent.com/ibaszz/finance-gov-automation/main/';
+  const SCRIPTS = [
+    { file: 'sakti-dana-titipan.user.js', name: 'SAKTI: Isi Otomatis Dana Titipan',
+      desc: 'Satu baris Pencairan menjadi satu transaksi Dana Titipan, lalu Simpan otomatis sampai tidak ada SP2D tertunda.' },
+  ];
+  const list = document.getElementById('list');
+  SCRIPTS.forEach(async (s) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = '<div><h3></h3><div class="muted"></div><div class="ver">versi: memuat...</div></div><a class="btn">Pasang</a>';
+    card.querySelector('h3').textContent = s.name;
+    card.querySelector('.muted').textContent = s.desc;
+    card.querySelector('a').href = RAW + s.file;
+    list.appendChild(card);
+    try {
+      const t = await (await fetch(RAW + s.file, { cache: 'no-cache' })).text();
+      const v = /@version\s+(\S+)/.exec(t);
+      card.querySelector('.ver').textContent = v ? 'versi ' + v[1] : '';
+    } catch (e) { card.querySelector('.ver').textContent = ''; }
+  });
+</script>
+</body>
+</html>
