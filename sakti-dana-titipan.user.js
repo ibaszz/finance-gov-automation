@@ -525,7 +525,7 @@
     return {
       id: 'dana-titipan',
       title: 'Dana Titipan',
-      icon: '₪',
+      icon: 'Rp',
       hint: 'Isi + Simpan otomatis dari Google Sheet (Pencairan, SPM)',
       help: [
         'Buka menu Mencatat Pembayaran Dana Titipan di SAKTI.',

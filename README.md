@@ -15,7 +15,7 @@ Halaman pasang: https://ibaszz.github.io/finance-gov-automation/
 Script baru mendaftarkan tombolnya ke panel (tidak perlu membuat tombol sendiri):
 
 ```js
-const def = { id: 'nama-unik', title: 'Judul', icon: '₪', hint: 'Keterangan singkat', help: ['Langkah 1'],
+const def = { id: 'nama-unik', title: 'Judul', icon: 'Rp', hint: 'Keterangan singkat', help: ['Langkah 1'],
   actions: [{ id: 'jalan', label: 'Jalankan', variant: 'primary', onClick: async (ctx) => { ctx.setBusy(true); ctx.setStatus('Berjalan...'); } },
             { id: 'stop', label: 'Stop', variant: 'danger', stop: true, onClick: (ctx) => ctx.setStatus('Berhenti') }] };
 const UW = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window; // @grant unsafeWindow
