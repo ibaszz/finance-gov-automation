@@ -1,0 +1,7 @@
+{
+  "name": "finance-gov-automation",
+  "private": true,
+  "description": "Userscript Tampermonkey untuk SAKTI",
+  "scripts": { "test": "node --test tests/*.test.js" },
+  "devDependencies": { "jsdom": "^26.0.0" }
+}
