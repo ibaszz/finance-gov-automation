@@ -1,5 +1,11 @@
 # Changelog
 
+## Panel 1.0
+- Rilis awal Panel SAKTI Tools: panel bersama (Shadow DOM) dengan API `SaktiPanel.register`, bisa dilipat, tema ESDM/terang/gelap, petunjuk per script.
+
+## 3.2
+- Dana Titipan mendaftar ke Panel SAKTI Tools; tombol lama tetap muncul sebagai cadangan bila panel tidak terpasang.
+
 ## 3.1
 - Setiap langkah menunggu network idle (XHR/fetch selesai) sebelum lanjut.
 

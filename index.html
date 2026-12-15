@@ -32,7 +32,8 @@
   <ol>
     <li>Pasang <strong>Tampermonkey</strong> dari Chrome Web Store, lalu aktifkan <em>Allow User Scripts</em> pada detail ekstensi bila diminta.</li>
     <li>Klik tombol <strong>Pasang</strong> pada script di bawah, lalu pilih <em>Install</em> di Tampermonkey.</li>
-    <li>Buka SAKTI, menu <em>Mencatat Pembayaran Dana Titipan</em>. Tombol script muncul di kanan bawah halaman.</li>
+    <li>Pasang <strong>Panel SAKTI Tools</strong> lebih dulu (disarankan). Script lain menaruh tombolnya di panel ini; tanpa panel, tombol muncul sendiri-sendiri.</li>
+    <li>Buka SAKTI, menu <em>Mencatat Pembayaran Dana Titipan</em>. Panel muncul di kanan bawah halaman, bagian <em>Dana Titipan</em>.</li>
     <li>Pastikan akun Google di browser yang sama punya akses ke sheet Monitoring Perjadin dan sheet SPM.</li>
   </ol>
 
@@ -47,6 +48,8 @@
 <script>
   const RAW = 'https://raw.githubusercontent.com/ibaszz/finance-gov-automation/main/';
   const SCRIPTS = [
+    { file: 'panel-sakti.user.js', name: 'Panel SAKTI Tools',
+      desc: 'Panel bersama di kanan bawah SAKTI yang menampung tombol semua script di bawah. Opsional, disarankan dipasang lebih dulu.' },
     { file: 'sakti-dana-titipan.user.js', name: 'SAKTI: Isi Otomatis Dana Titipan',
       desc: 'Satu baris Pencairan menjadi satu transaksi Dana Titipan, lalu Simpan otomatis sampai tidak ada SP2D tertunda.' },
   ];
