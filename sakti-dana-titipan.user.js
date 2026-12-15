@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SAKTI - Isi Otomatis Pembayaran Dana Titipan
 // @namespace    https://sakti.kemenkeu.go.id/
-// @version      3.1
+// @version      3.2
 // @description  Satu baris Pencairan = satu transaksi Dana Titipan; isi + Simpan otomatis sampai tidak ada SP2D tertunda
 // @match        https://sakti.kemenkeu.go.id/*
 // @updateURL    https://raw.githubusercontent.com/ibaszz/finance-gov-automation/main/sakti-dana-titipan.user.js
@@ -29,6 +29,7 @@
     JUMLAH_COLUMN: 'Transfer Amount', // kolom jumlah di sheet Pencairan (per baris)
     NET_QUIET_MS: 600,                // jaringan dianggap idle bila tidak ada XHR/fetch berjalan selama ini
     NET_TIMEOUT_MS: 20000,            // batas tunggu idle per langkah (lalu lanjut + peringatan di Console)
+    PANEL_WAIT_MS: 1500,              // lama menunggu Panel SAKTI sebelum memakai tombol sendiri (cadangan)
     MAX_PER_RUN: 500,                 // batas pengaman jumlah transaksi per sekali jalan otomatis
   };
 
@@ -472,7 +473,10 @@
   }
 
   // ====== TOMBOL ======
-  function addButton() {
+  const UW = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
+
+  // Tombol cadangan: dipakai hanya bila skrip "SAKTI Tools - Panel" tidak terpasang.
+  function mountFallback() {
     if (document.getElementById('sakti-auto-fill')) return;
     const box = document.createElement('div');
     box.id = 'sakti-auto-fill';
@@ -495,7 +499,7 @@
     reset.style.cssText = 'display:block;margin-top:4px;color:#555';
     const guard = async (mode) => {
       if (state.running) return;
-      if (mode === 'all' && !confirm('Jalankan otomatis?\n\nSkrip akan MENYIMPAN transaksi Dana Titipan satu per satu untuk semua SP2D yang masih tertunda, sampai habis.\nTekan tombol Stop untuk menghentikan.')) return;
+      if (mode === 'all' && !confirm(CONFIRM_ALL)) return;
       btnOne.disabled = btnAll.disabled = true;
       try { await run(mode, setStatus); } catch (e) { console.error(e); setStatus('Error: ' + e.message, true); }
       btnOne.disabled = btnAll.disabled = false;
@@ -508,5 +512,54 @@
     document.body.appendChild(box);
   }
 
-  const iv = setInterval(() => { if (document.body) { addButton(); clearInterval(iv); } }, 500);
+  const CONFIRM_ALL = 'Jalankan otomatis?\n\nSkrip akan MENYIMPAN transaksi Dana Titipan satu per satu untuk semua SP2D yang masih tertunda, sampai habis.\nTekan tombol Stop untuk menghentikan.';
+
+  // Definisi untuk Panel SAKTI Tools (lihat panel-sakti.user.js).
+  function buildPanelDef() {
+    const start = (mode) => async (ctx) => {
+      if (state.running) return;
+      if (mode === 'all' && !confirm(CONFIRM_ALL)) return;
+      ctx.setBusy(true);
+      try { await run(mode, ctx.setStatus); } catch (e) { console.error(e); throw e; }
+    };
+    return {
+      id: 'dana-titipan',
+      title: 'Dana Titipan',
+      icon: '₪',
+      hint: 'Isi + Simpan otomatis dari Google Sheet (Pencairan, SPM)',
+      help: [
+        'Buka menu Mencatat Pembayaran Dana Titipan di SAKTI.',
+        '"Isi 1 baris" mengisi form satu transaksi tanpa menyimpan, untuk diperiksa dulu.',
+        '"Jalankan Otomatis + Simpan semua" menyimpan satu per satu sampai tidak ada SP2D tertunda.',
+        '"Stop" menghentikan setelah transaksi yang sedang berjalan selesai.',
+        'Akun Google di browser ini harus punya akses ke sheet Pencairan dan SPM.',
+      ],
+      actions: [
+        { id: 'one', label: 'Isi 1 baris', hint: 'Tanpa Simpan, untuk diperiksa', onClick: start('one') },
+        { id: 'all', label: 'Jalankan Otomatis + Simpan semua', hint: 'Sampai tidak ada SP2D tertunda', variant: 'primary', onClick: start('all') },
+        { id: 'stop', label: 'Stop', variant: 'danger', stop: true,
+          onClick: (ctx) => { state.stop = true; ctx.setStatus('Menghentikan setelah transaksi berjalan selesai...'); } },
+        { id: 'reset', label: 'Reset catatan lokal', hint: 'Hapus catatan anti-ganda di browser ini',
+          onClick: (ctx) => { resetLog(); ctx.setStatus('Catatan lokal direset.'); } },
+      ],
+    };
+  }
+
+  function startUI() {
+    let registered = false;
+    const def = buildPanelDef();
+    const useMain = () => {
+      if (registered) return;
+      registered = true;
+      const old = document.getElementById('sakti-auto-fill');
+      if (old) old.remove(); // panel datang terlambat: pakai panel, hapus tombol cadangan
+      UW.SaktiPanel.register(def);
+    };
+    if (UW.SaktiPanel) { useMain(); return; }
+    UW.addEventListener('sakti-panel-ready', useMain, { once: true });
+    setTimeout(() => { if (!registered) mountFallback(); }, CFG.PANEL_WAIT_MS);
+  }
+
+  if (document.body) startUI();
+  else { const iv = setInterval(() => { if (document.body) { clearInterval(iv); startUI(); } }, 100); }
 })();
