@@ -550,6 +550,7 @@
     const def = buildPanelDef();
     const useMain = () => {
       if (registered) return;
+      if (state.running) { setTimeout(useMain, 1000); return; } // jangan cabut tombol Stop saat proses berjalan
       registered = true;
       const old = document.getElementById('sakti-auto-fill');
       if (old) old.remove(); // panel datang terlambat: pakai panel, hapus tombol cadangan

@@ -182,3 +182,18 @@ test('register tanpa actions tetap tampil', () => {
   assert.match(sec.textContent, /Kosong/);
   assert.match(sec.textContent, /Hanya info/);
 });
+
+// ===== Perbaikan hasil tinjauan akhir (I2) =====
+test('definisi rusak tidak menghentikan panel untuk skrip lain', () => {
+  let ready = 0;
+  const dom = loadPanel({
+    queue: [{ id: 'bad', title: 'Rusak', actions: 5 }, null, def({ id: 'good' })],
+    beforeEval: (w) => w.addEventListener('sakti-panel-ready', () => ready++),
+  });
+  assert.equal(ready, 1);
+  assert.ok(shadow(dom).querySelector('section[data-id="good"]'));
+  assert.equal(shadow(dom).querySelector('section[data-id="bad"]'), null);
+  assert.doesNotThrow(() => dom.window.SaktiPanel.register({ id: 'b2', title: 'x', actions: 5 }));
+  assert.doesNotThrow(() => dom.window.SaktiPanel.register(undefined));
+  assert.ok(shadow(dom).querySelector('section[data-id="good"]'));
+});

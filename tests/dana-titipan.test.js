@@ -67,3 +67,24 @@ test('aksi stop nonaktif saat diam; reset menghapus catatan lokal', () => {
   assert.equal(dom.window.localStorage.getItem('saktiDanaTitipanSaved'), null);
   dom.window.close();
 });
+
+// ===== Perbaikan hasil tinjauan akhir (I1) =====
+test('panel terlambat saat proses berjalan: tombol cadangan (Stop) dipertahankan sampai selesai', async () => {
+  const dom = emptyDom();
+  const calls = [];
+  loadPanel({ dom, files: [DANA], beforeEval: (w) => { w.GM_xmlhttpRequest = (o) => calls.push(o); w.confirm = () => true; } });
+  await tick(1700);
+  const fb = fallback(dom);
+  assert.ok(fb);
+  [...fb.querySelectorAll('button')].find((b) => /Jalankan Otomatis/.test(b.textContent)).click();
+  await tick(20);
+  assert.ok(calls.length >= 1); // proses berjalan: menunggu Google Sheet
+  addPanel(dom);
+  assert.ok(fallback(dom), 'tombol cadangan harus tetap ada selama proses berjalan');
+  assert.equal(shadow(dom).querySelector('section[data-id="dana-titipan"]'), null);
+  calls.forEach((c) => c.onerror({ error: 'x' })); // proses berakhir dengan error
+  await tick(1300);
+  assert.equal(fallback(dom), null);
+  assert.ok(shadow(dom).querySelector('section[data-id="dana-titipan"]'));
+  dom.window.close();
+});

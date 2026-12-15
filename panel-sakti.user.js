@@ -97,8 +97,15 @@
   }
 
   function register(def) {
-    defs.set(def.id, def);
-    if (list) paint(def);
+    try {
+      if (!def || !def.id) throw new Error('definisi tanpa id');
+      defs.set(def.id, def);
+      if (list) paint(def);
+    } catch (e) {
+      // satu definisi rusak tidak boleh merusak panel untuk skrip lain
+      if (def && def.id) defs.delete(def.id);
+      console.error('[SAKTI Tools] register gagal:', e);
+    }
   }
 
   const CSS_TEXT = `
@@ -166,10 +173,13 @@
     });
     root.append(style, panel);
     document.body.append(host);
-    defs.forEach(paint);
-    const q = W.__saktiPanelQueue;
-    if (Array.isArray(q)) while (q.length) register(q.shift());
-    W.dispatchEvent(new CustomEvent('sakti-panel-ready'));
+    try {
+      [...defs.values()].forEach(register);
+      const q = W.__saktiPanelQueue;
+      if (Array.isArray(q)) while (q.length) register(q.shift());
+    } finally {
+      W.dispatchEvent(new CustomEvent('sakti-panel-ready'));
+    }
   }
 
   W.SaktiPanel = { version: 1, register };
