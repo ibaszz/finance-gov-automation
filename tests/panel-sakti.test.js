@@ -114,3 +114,71 @@ test('teks skrip tidak dijalankan sebagai HTML', () => {
   assert.equal(s.querySelector('img'), null);
   assert.match(s.textContent, /<img src=x onerror=1>/);
 });
+
+// ===== Task 2: tampilan =====
+const host = (dom) => dom.window.document.querySelector('#sakti-panel-host');
+
+test('panel tersembunyi bila belum ada skrip', () => {
+  const dom = loadPanel();
+  assert.equal(host(dom).hidden, true);
+  dom.window.SaktiPanel.register(def());
+  assert.equal(host(dom).hidden, false);
+});
+
+test('lipat dan buka lewat .head', () => {
+  const dom = loadPanel();
+  dom.window.SaktiPanel.register(def());
+  const s = shadow(dom);
+  s.querySelector('.head').click();
+  assert.equal(s.querySelector('.panel').classList.contains('collapsed'), true);
+  s.querySelector('.head').click();
+  assert.equal(s.querySelector('.panel').classList.contains('collapsed'), false);
+});
+
+test('status lipat disimpan di sessionStorage dan dibaca ulang', () => {
+  const dom = loadPanel();
+  dom.window.SaktiPanel.register(def());
+  shadow(dom).querySelector('.head').click();
+  assert.equal(dom.window.sessionStorage.getItem('sakti-panel-collapsed'), '1');
+  const dom2 = loadPanel({ storage: { collapsed: '1' } });
+  assert.equal(shadow(dom2).querySelector('.panel').classList.contains('collapsed'), true);
+});
+
+test('sessionStorage melempar error: panel tetap tampil terbuka', () => {
+  const dom = loadPanel({ storage: { throws: true } });
+  dom.window.SaktiPanel.register(def());
+  const s = shadow(dom);
+  assert.equal(s.querySelector('.panel').classList.contains('collapsed'), false);
+  s.querySelector('.head').click(); // tidak melempar
+  assert.equal(s.querySelector('.panel').classList.contains('collapsed'), true);
+});
+
+test('bantuan: tombol hanya bila help ada, dialog tampil dan bisa ditutup', () => {
+  const dom = loadPanel();
+  dom.window.SaktiPanel.register(def({ id: 'tanpa' }));
+  dom.window.SaktiPanel.register(def({ id: 'dengan', help: ['Langkah satu', 'Langkah dua'] }));
+  const s = shadow(dom);
+  assert.equal(s.querySelector('section[data-id="tanpa"] button.help'), null);
+  const sec = s.querySelector('section[data-id="dengan"]');
+  assert.equal(sec.querySelector('.help-dialog'), null);
+  sec.querySelector('button.help').click();
+  const dlg = sec.querySelector('.help-dialog');
+  assert.match(dlg.textContent, /Langkah satu/);
+  assert.match(dlg.textContent, /Langkah dua/);
+  dlg.querySelector('.help-close').click();
+  assert.equal(sec.querySelector('.help-dialog'), null);
+});
+
+test('tema bawaan esdm', () => {
+  const dom = loadPanel();
+  dom.window.SaktiPanel.register(def());
+  assert.equal(shadow(dom).querySelector('.panel').classList.contains('t-esdm'), true);
+});
+
+test('register tanpa actions tetap tampil', () => {
+  const dom = loadPanel();
+  dom.window.SaktiPanel.register({ id: 'k', title: 'Kosong', hint: 'Hanya info' });
+  const sec = shadow(dom).querySelector('section[data-id="k"]');
+  assert.match(sec.textContent, /Kosong/);
+  assert.match(sec.textContent, /Hanya info/);
+});
