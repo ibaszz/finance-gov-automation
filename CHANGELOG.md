@@ -1,5 +1,8 @@
 # Changelog
 
+## Kas Bendahara 1.0
+- Skrip baru: catat Kas Bank Bendahara Pengeluaran (Terima SP2D, LS Bendahara) otomatis; Keterangan dari kolom Deskripsi sheet SPM.
+
 ## Panel 1.0
 - Rilis awal Panel SAKTI Tools: panel bersama (Shadow DOM) dengan API `SaktiPanel.register`, bisa dilipat, tema ESDM/terang/gelap, petunjuk per script.
 

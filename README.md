@@ -10,6 +10,7 @@ Halaman pasang: https://ibaszz.github.io/finance-gov-automation/
 |---|---|---|
 | `panel-sakti.user.js` | Panel bersama di kanan bawah SAKTI; wadah tombol untuk semua script di bawah | [Pasang](https://raw.githubusercontent.com/ibaszz/finance-gov-automation/main/panel-sakti.user.js) |
 | `sakti-dana-titipan.user.js` | Isi + Simpan otomatis Mencatat Pembayaran Dana Titipan dari Google Sheet (Pencairan, SPM) | [Pasang](https://raw.githubusercontent.com/ibaszz/finance-gov-automation/main/sakti-dana-titipan.user.js) |
+| `sakti-kas-bendahara.user.js` | Kas Bank Bendahara Pengeluaran: Terima SP2D, kategori LS Bendahara, Keterangan dari kolom Deskripsi sheet SPM; ulangi sampai tidak ada SP2D | [Pasang](https://raw.githubusercontent.com/ibaszz/finance-gov-automation/main/sakti-kas-bendahara.user.js) |
 
 ## Menambah script baru ke panel
 Script baru mendaftarkan tombolnya ke panel (tidak perlu membuat tombol sendiri):
