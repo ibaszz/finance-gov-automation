@@ -227,10 +227,25 @@
   const addLog = (k) => { try { const l = readLog(); l[k] = Date.now(); localStorage.setItem(LOG_KEY, JSON.stringify(l)); } catch (e) { /* abaikan */ } };
   const resetLog = () => { try { localStorage.removeItem(LOG_KEY); } catch (e) { /* abaikan */ } };
 
+  // Setelah Simpan, SAKTI butuh beberapa saat sebelum tombol Rekam/Tambah aktif lagi (sebelumnya nonaktif).
+  // Tunggu tombol aktif, klik, lalu pastikan kolom Tanggal ikut aktif; ulangi klik bila belum.
+  const rekamBtn = () => btn('Rekam') || btn('Tambah');
+  const tanggalInput = () => rowOf('Tanggal').querySelector('input');
+  async function enterRekam() {
+    if (!tanggalInput().disabled) return; // form sudah dalam mode isian
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const b = await waitFor(() => { const x = rekamBtn(); return x && !x.disabled ? x : null; }, 15000, 250);
+      if (!b) throw new Error('Tombol Rekam/Tambah tetap nonaktif. Cek layar SAKTI (mungkin masih memproses), lalu jalankan lagi.');
+      b.click();
+      await settle();
+      if (await waitFor(() => !tanggalInput().disabled, 4000, 200)) { await sleep(300); return; }
+    }
+    throw new Error('Kolom Tanggal tetap nonaktif setelah klik Rekam/Tambah.');
+  }
+
   // ====== ISI SATU SP2D ======
   async function fillNext(spm) {
-    const rekam = btn('Rekam') || btn('Tambah'); // setelah simpan form kosong: klik Tambah/Rekam lagi
-    if (rekam && !rekam.disabled) { rekam.click(); await settle(); await sleep(300); }
+    await enterRekam();
 
     await pickToday();
     await pickTerimaSp2d();
@@ -285,7 +300,7 @@
       await handleDialogs();
       await sleep(400);
       const noSp2d = digits(rowOf('No SP2D').querySelector('input').value);
-      if (sawSuccess && !dialogsNow().length && (!noSp2d || noSp2d !== r.sp2d)) { addLog(r.sp2d); return; }
+      if (sawSuccess && !dialogsNow().length && (!noSp2d || noSp2d !== r.sp2d)) { addLog(r.sp2d); await settle(); await sleep(800); return; }
       await sleep(1000);
       await settle();
     }
